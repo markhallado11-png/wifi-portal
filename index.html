@@ -1,1 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Premium WiFi Portal</title>
 
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      height:100vh;
+      overflow:hidden;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#0f172a,#1e3a8a,#0ea5e9);
+      background-size:400% 400%;
+      animation:bgMove 10s ease infinite;
+      color:white;
+      position:relative;
+    }
+
+    @keyframes bgMove{
+      0%{background-position:0% 50%;}
+      50%{background-position:100% 50%;}
+      100%{background-position:0% 50%;}
+    }
+
+    .particles span{
+      position:absolute;
+      display:block;
+      width:10px;
+      height:10px;
+      background:rgba(255,255,255,0.2);
+      border-radius:50%;
+      animation:float 15s linear infinite;
+      bottom:-100px;
+    }
+
+    @keyframes float{
+      0%{
+        transform:translateY(0) scale(0);
+      }
+      100%{
+        transform:translateY(-1200px) scale(1);
+      }
+    }
+
+    .portal-container{
+      width:390px;
+      background:rgba(255,255,255,0.1);
+      padding:30px;
+      border-radius:25px;
+      backdrop-filter:blur(15px);
+      box-shadow:0 8px 30px rgba(0,0,0,0.4);
+      text-align:center;
+      position:relative;
+      z-index:10;
+      animation:fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(30px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    h1{
+      margin-bottom:10px;
+      font-size:28px;
+    }
+
+    p{
+      color:#dbeafe;
+      font-size:14px;
+      margin-bottom:20px;
+    }
+
+    /* LOGIN TABS */
+
+    .tabs{
+      display:flex;
+      margin-bottom:20px;
+      background:rgba(255,255,255,0.08);
+      border-radius:12px;
+      overflow:hidden;
+    }
+
+    .tab-btn{
+      flex:1;
+      padding:12px;
+      border:none;
+      background:transparent;
+      color:white;
+      cursor:pointer;
+      font-weight:bold;
+      transition:0.3s;
+    }
+
+    .tab-btn.active{
+      background:#38bdf8;
+    }
+
+    .tab-content{
+      display:none;
+    }
+
+    .tab-content.active{
+      display:block;
+    }
+
+    .input-group{
+      position:relative;
+      margin-bottom:15px;
+    }
+
+    input[type="text"],
+    input[type="password"]{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      outline:none;
+      font-size:15px;
+      text-transform:uppercase;
+    }
+
+    .toggle-password{
+      position:absolute;
+      right:15px;
+      top:50%;
+      transform:translateY(-50%);
+      cursor:pointer;
+      color:#1e3a8a;
+      font-size:13px;
+      font-weight:bold;
+    }
+
+    .show-btn{
+      margin-top:-5px;
+      margin-bottom:15px;
+      font-size:13px;
+      cursor:pointer;
+      color:#93c5fd;
+    }
+
+    button{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      background:#38bdf8;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+      font-weight:bold;
+    }
+
+    button:hover{
+      background:#0ea5e9;
+      transform:scale(1.02);
+    }
+
+    button:disabled{
+      opacity:0.6;
+      cursor:not-allowed;
+    }
+
+    .loading{
+      display:none;
+      margin-top:15px;
+    }
+
+    .loader{
+      border:4px solid rgba(255,255,255,0.2);
+      border-top:4px solid white;
+      border-radius:50%;
+      width:35px;
+      height:35px;
+      margin:auto;
+      animation:spin 1s linear infinite;
+    }
+
+    @keyframes spin{
+      100%{
+        transform:rotate(360deg);
+      }
+    }
+
+    .success{
+      display:none;
+      margin-top:20px;
+      color:#4ade80;
+      font-weight:bold;
+    }
+
+    .status{
+      margin-top:15px;
+      font-size:13px;
+      color:#cbd5e1;
+    }
+
+    .terms{
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:10px;
+      margin-bottom:15px;
+      font-size:13px;
+      color:#dbeafe;
+    }
+
+    .terms input{
+      width:auto;
+      margin:0;
+    }
+
+    .package-box{
+      margin-bottom:20px;
+      padding:12px;
+      border-radius:12px;
+      background:rgba(255,255,255,0.08);
+      font-size:14px;
+    }
+
+    .footer{
+      margin-top:20px;
+      font-size:12px;
+      color:#cbd5e1;
+    }
+
+    .countdown{
+      margin-top:10px;
+      font-size:14px;
+      color:#facc15;
+      display:none;
+    }
+
+    .logo-container{
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    .logo{
+      width:180px;
+      max-width:100%;
+      border-radius:10px;
+      box-shadow:0 4px 15px rgba(0,0,0,0.3);
+      transition:0.3s;
+    }
+
+    .logo:hover{
+      transform:scale(1.05);
+    }
+
+    .status-logo{
+      text-align:center;
+      margin-top:10px;
+    }
+
+    .status-logo img{
+      width:90px;
+      border-radius:8px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.3);
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Floating Particles -->
+  <div class="particles">
+    <span style="left:10%; animation-duration:12s;"></span>
+    <span style="left:20%; animation-duration:18s;"></span>
+    <span style="left:35%; animation-duration:10s;"></span>
+    <span style="left:50%; animation-duration:15s;"></span>
+    <span style="left:65%; animation-duration:20s;"></span>
+    <span style="left:80%; animation-duration:14s;"></span>
+  </div>
+
+  <div class="portal-container">
+
+    <!-- Logo -->
+    <div class="logo-container">
+      <img 
+        src="https://github.com/markhallado11-png/sfsf/blob/main/Nalka.jpg.jpg?raw=true"
+        alt="Logo"
+        class="logo"
+      >
+    </div>
+
+    <h1>WiFi Access Portal</h1>
+
+    <p>
+      Login using Voucher or Username & Password
+    </p>
+
+    <div class="package-box">
+      ⚡ Speed: 124 Mbps <br>
+      ⏰ Duration: 24 Hours
+    </div>
+
+    <!-- LOGIN TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('voucherTab')">
+        Voucher
+      </button>
+
+      <button class="tab-btn" onclick="switchTab('accountTab')">
+        Username
+      </button>
+    </div>
+
+    <form id="wifiForm">
+
+      <!-- VOUCHER TAB -->
+      <div id="voucherTab" class="tab-content active">
+
+        <div class="input-group">
+          <input
+            type="text"
+            id="voucher"
+            placeholder="ENTER VOUCHER CODE"
+          />
+        </div>
+
+        <div class="show-btn" onclick="pasteVoucher()">
+          📋 Paste Voucher
+        </div>
+
+      </div>
+
+      <!-- USERNAME TAB -->
+      <div id="accountTab" class="tab-content">
+
+        <div class="input-group">
+          <input
+            type="text"
+            id="username"
+            placeholder="ENTER USERNAME"
+          />
+        </div>
+
+        <div class="input-group">
+          <input
+            type="password"
+            id="password"
+            placeholder="ENTER PASSWORD"
+          />
+
+          <span
+            class="toggle-password"
+            onclick="togglePassword()"
+          >
+            SHOW
+          </span>
+        </div>
+
+      </div>
+
+      <!-- TERMS -->
+      <div class="terms">
+        <input type="checkbox" id="terms" required>
+
+        <label for="terms">
+          I agree to the Terms & Conditions
+        </label>
+      </div>
+
+      <button type="submit" id="connectBtn">
+        CONNECT NOW
+      </button>
+
+    </form>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="loader"></div>
+      <p>Connecting to network...</p>
+    </div>
+
+    <!-- Success -->
+    <div class="success" id="successMsg">
+      ✅ Connected Successfully!
+    </div>
+
+    <!-- Countdown -->
+    <div class="countdown" id="countdown">
+      Session Time Left: 24:00:00
+    </div>
+
+    <!-- Status -->
+    <div class="status" id="status">
+      Status: Waiting for login
+    </div>
+
+    <!-- Bottom Logo -->
+    <div class="status-logo">
+      <img
+        src="https://github.com/markhallado11-png/sfsf/blob/main/Nalka.jpg.jpg?raw=true"
+        alt="Logo"
+      >
+    </div>
+
+    <div class="footer">
+      Powered by Premium WiFi Portal
+    </div>
+
+  </div>
+
+  <script>
+
+    const form = document.getElementById("wifiForm");
+    const loading = document.getElementById("loading");
+    const successMsg = document.getElementById("successMsg");
+    const statusText = document.getElementById("status");
+    const connectBtn = document.getElementById("connectBtn");
+    const countdown = document.getElementById("countdown");
+
+    // ACTIVE LOGIN TAB
+    let activeTab = "voucherTab";
+
+    // Fake Login Database
+    const validVouchers = [
+      "WIFI123",
+      "FREE2026",
+      "PREMIUM50",
+      "INTERNET24"
+    ];
+
+    const validUsers = [
+      {
+        username:"ADMIN",
+        password:"12345"
+      },
+      {
+        username:"USER1",
+        password:"PASSWORD"
+      }
+    ];
+
+    // SWITCH TABS
+    function switchTab(tabId){
+
+      activeTab = tabId;
+
+      // Remove active class
+      document.querySelectorAll(".tab-content")
+      .forEach(tab => {
+        tab.classList.remove("active");
+      });
+
+      document.querySelectorAll(".tab-btn")
+      .forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      // Show selected tab
+      document.getElementById(tabId)
+      .classList.add("active");
+
+      event.target.classList.add("active");
+
+    }
+
+    form.addEventListener("submit", function(e){
+
+      e.preventDefault();
+
+      const voucher = document
+        .getElementById("voucher")
+        .value
+        .trim()
+        .toUpperCase();
+
+      const username = document
+        .getElementById("username")
+        .value
+        .trim()
+        .toUpperCase();
+
+      const password = document
+        .getElementById("password")
+        .value
+        .trim()
+        .toUpperCase();
+
+      // VALIDATION
+      if(activeTab === "voucherTab"){
+
+        if(voucher === ""){
+          alert("Please enter your voucher code.");
+          return;
+        }
+
+      }
+
+      if(activeTab === "accountTab"){
+
+        if(username === "" || password === ""){
+          alert("Please enter username and password.");
+          return;
+        }
+
+      }
+
+      statusText.innerHTML =
+        "Status: Checking credentials...";
+
+      loading.style.display = "block";
+
+      connectBtn.disabled = true;
+
+      setTimeout(() => {
+
+        loading.style.display = "none";
+
+        let loginSuccess = false;
+
+        // Voucher Login
+        if(
+          activeTab === "voucherTab" &&
+          validVouchers.includes(voucher)
+        ){
+          loginSuccess = true;
+        }
+
+        // Username Login
+        if(activeTab === "accountTab"){
+
+          validUsers.forEach(user => {
+
+            if(
+              user.username === username &&
+              user.password === password
+            ){
+              loginSuccess = true;
+            }
+
+          });
+
+        }
+
+        if(loginSuccess){
+
+          successMsg.style.display = "block";
+
+          statusText.innerHTML =
+            "Status: Connected to Internet";
+
+          countdown.style.display = "block";
+
+          startCountdown(24 * 60 * 60);
+
+        } else {
+
+          alert(
+            "❌ Invalid Login Credentials"
+          );
+
+          statusText.innerHTML =
+            "Status: Login Failed";
+
+          connectBtn.disabled = false;
+        }
+
+      }, 2000);
+
+    });
+
+    // Countdown Timer
+    function startCountdown(duration){
+
+      let timer = duration;
+
+      const interval = setInterval(() => {
+
+        const hours = Math.floor(timer / 3600);
+        const minutes = Math.floor((timer % 3600) / 60);
+        const seconds = timer % 60;
+
+        countdown.innerHTML =
+          "Session Time Left: " +
+          String(hours).padStart(2,'0') + ":" +
+          String(minutes).padStart(2,'0') + ":" +
+          String(seconds).padStart(2,'0');
+
+        timer--;
+
+        if(timer < 0){
+
+          clearInterval(interval);
+
+          countdown.innerHTML =
+            "Session Expired";
+
+          statusText.innerHTML =
+            "Status: Disconnected";
+
+          connectBtn.disabled = false;
+        }
+
+      }, 1000);
+
+    }
+
+    // Paste Voucher
+    async function pasteVoucher(){
+
+      try{
+
+        const text =
+          await navigator.clipboard.readText();
+
+        document.getElementById("voucher").value = text;
+
+      }catch(err){
+
+        alert("Clipboard access denied");
+
+      }
+
+    }
+
+    // Show/Hide Password
+    function togglePassword(){
+
+      const passwordInput =
+        document.getElementById("password");
+
+      const toggle =
+        document.querySelector(".toggle-password");
+
+      if(passwordInput.type === "password"){
+
+        passwordInput.type = "text";
+        toggle.innerHTML = "HIDE";
+
+      }else{
+
+        passwordInput.type = "password";
+        toggle.innerHTML = "SHOW";
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
